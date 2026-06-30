@@ -1,0 +1,356 @@
+# DevMeet AI – Intelligent Developer Collaboration Platform
+
+## Overview
+
+DevMeet AI is a developer-centric real-time collaboration platform combining WebRTC video meetings with live collaborative coding and AI-powered meeting intelligence. The platform converts live meetings into structured, searchable developer artifacts.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Phased Development Approach**: This is a complex full-stack application. I recommend building in phases:
+> - **Phase 1**: Core infrastructure (Next.js + Django + WebRTC basic video)
+> - **Phase 2**: Real-time collaboration (code editor + whiteboard)
+> - **Phase 3**: AI integration (transcription + NLP processing)
+> 
+> Please confirm if you'd like to proceed with Phase 1 first, or if you prefer a different approach.
+
+> [!WARNING]
+> **External API Keys Required**: The AI features require API keys for:
+> - Deepgram or AssemblyAI (speech-to-text)
+> - Groq or OpenAI (NLP processing)
+> 
+> These services have usage costs. Please confirm you have access to these APIs.
+
+> [!IMPORTANT]
+> **TURN Server for WebRTC**: For production use across different networks, you'll need a TURN server (coturn). For local development, STUN servers are sufficient.
+
+## Technology Stack
+
+### Frontend
+- **Next.js 14** (TypeScript) – UI and routing
+- **WebRTC APIs** – P2P audio/video streaming
+- **WebSockets** – Real-time synchronization
+- **Tailwind CSS + shadcn/ui** – UI components
+- **Monaco Editor** – Live collaborative code editor
+- **Web Audio API** – Audio capture for transcription
+
+### Backend
+- **Django** – Core backend framework
+- **Django REST Framework** – REST APIs
+- **Django Channels** – WebSocket and real-time signaling
+- **Redis** – Room state, signaling, and event broadcasting
+- **PostgreSQL** – Persistent data storage
+
+### Real-Time Communication
+- **WebRTC (P2P)** – Low-latency video/audio streams
+- **STUN/TURN (coturn)** – NAT traversal
+- **WebSocket signaling server** – Connection setup and synchronization
+
+### AI/NLP Layer
+- **Deepgram / AssemblyAI** – Live speech-to-text transcription
+- **Groq / OpenAI LLMs** – NLP processing (summarization, action items, decisions)
+- **Custom NLP pipeline** – Transcript chunking and context management
+
+### DevOps
+- **Docker + Docker Compose** – Containerization
+- **Nginx** – Reverse proxy
+- **Vercel** – Frontend deployment
+- **Cloud VM / PaaS** – Backend deployment
+
+## Proposed Changes
+
+### Phase 1: Core Infrastructure & Basic Video Conferencing
+
+#### Backend Setup
+
+##### [NEW] [requirements.txt](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/requirements.txt)
+Django, DRF, Channels, Redis, PostgreSQL drivers, CORS headers, environment management
+
+##### [NEW] [settings.py](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/devmeet/settings.py)
+Django configuration with Channels, CORS, database, Redis, REST framework
+
+##### [NEW] [asgi.py](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/devmeet/asgi.py)
+ASGI configuration for Django Channels WebSocket support
+
+##### [NEW] [urls.py](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/devmeet/urls.py)
+Main URL routing for API endpoints
+
+---
+
+#### Database Models
+
+##### [NEW] [models.py](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/meetings/models.py)
+Core data models:
+- `User` – User profiles and authentication
+- `Meeting` – Meeting metadata (title, created_at, participants)
+- `MeetingParticipant` – Many-to-many relationship with join/leave timestamps
+- `Transcript` – Meeting transcripts with timestamps
+- `ActionItem` – Extracted action items
+- `TechnicalDecision` – Tracked technical decisions
+- `MeetingSummary` – AI-generated summaries
+
+---
+
+#### WebSocket Signaling Server
+
+##### [NEW] [consumers.py](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/meetings/consumers.py)
+WebSocket consumer for:
+- WebRTC signaling (offer, answer, ICE candidates)
+- Room join/leave events
+- Real-time participant updates
+- Code editor synchronization
+- Whiteboard synchronization
+
+##### [NEW] [routing.py](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/meetings/routing.py)
+WebSocket URL routing configuration
+
+---
+
+#### REST API Endpoints
+
+##### [NEW] [views.py](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/meetings/views.py)
+REST API views:
+- `POST /api/meetings/` – Create new meeting
+- `GET /api/meetings/` – List user's meetings
+- `GET /api/meetings/{id}/` – Get meeting details
+- `POST /api/meetings/{id}/join/` – Join meeting
+- `GET /api/meetings/{id}/transcript/` – Get transcript
+- `GET /api/meetings/{id}/summary/` – Get AI summary
+- `GET /api/meetings/{id}/action-items/` – Get action items
+
+##### [NEW] [serializers.py](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/meetings/serializers.py)
+DRF serializers for all models
+
+---
+
+#### Frontend Setup
+
+##### [NEW] [package.json](file:///c:/Users/Admin/OneDrive/Desktop/Meet/package.json)
+Next.js 14 project with dependencies:
+- WebRTC libraries
+- Socket.io client
+- Monaco Editor
+- Tailwind CSS
+- shadcn/ui components
+
+##### [NEW] [tailwind.config.ts](file:///c:/Users/Admin/OneDrive/Desktop/Meet/tailwind.config.ts)
+Tailwind configuration with shadcn/ui integration
+
+##### [NEW] [components.json](file:///c:/Users/Admin/OneDrive/Desktop/Meet/components.json)
+shadcn/ui configuration
+
+---
+
+#### Core UI Components
+
+##### [NEW] [layout.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/app/layout.tsx)
+Root layout with providers and global styles
+
+##### [NEW] [page.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/app/page.tsx)
+Landing page with hero section, features, and CTA
+
+##### [NEW] [VideoGrid.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/components/VideoGrid.tsx)
+Responsive video grid for displaying participant streams
+
+##### [NEW] [VideoControls.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/components/VideoControls.tsx)
+Meeting controls (mute, video toggle, screen share, leave)
+
+##### [NEW] [ParticipantList.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/components/ParticipantList.tsx)
+Sidebar showing active participants
+
+---
+
+#### WebRTC Implementation
+
+##### [NEW] [useWebRTC.ts](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/hooks/useWebRTC.ts)
+Custom React hook managing:
+- Peer connections
+- Local media streams
+- Remote streams
+- ICE candidate handling
+- Offer/answer exchange via WebSocket
+
+##### [NEW] [useWebSocket.ts](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/hooks/useWebSocket.ts)
+WebSocket connection management and event handling
+
+---
+
+#### Meeting Room
+
+##### [NEW] [page.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/app/meeting/[id]/page.tsx)
+Main meeting room interface integrating:
+- Video grid
+- Controls
+- Participant list
+- Code editor (Phase 2)
+- Whiteboard (Phase 2)
+- Live transcript (Phase 3)
+
+---
+
+### Phase 2: Collaborative Features
+
+#### Collaborative Code Editor
+
+##### [NEW] [CodeEditor.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/components/CodeEditor.tsx)
+Monaco Editor with real-time synchronization:
+- Syntax highlighting
+- Multi-language support
+- Collaborative cursors
+- Change broadcasting via WebSocket
+
+##### [NEW] [useCollaborativeEditor.ts](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/hooks/useCollaborativeEditor.ts)
+Hook for managing editor state synchronization
+
+---
+
+#### Collaborative Whiteboard
+
+##### [NEW] [Whiteboard.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/components/Whiteboard.tsx)
+Canvas-based whiteboard with:
+- Drawing tools (pen, shapes, text)
+- Real-time synchronization
+- Undo/redo functionality
+- Export capabilities
+
+##### [NEW] [useWhiteboard.ts](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/hooks/useWhiteboard.ts)
+Whiteboard state management and synchronization
+
+---
+
+### Phase 3: AI-Powered Meeting Intelligence
+
+#### Speech-to-Text Integration
+
+##### [NEW] [transcription.py](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/ai/transcription.py)
+Integration with Deepgram/AssemblyAI:
+- Live audio streaming
+- Real-time transcription
+- Speaker diarization
+- Timestamp alignment
+
+##### [NEW] [TranscriptDisplay.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/components/TranscriptDisplay.tsx)
+Live transcript viewer with speaker labels and timestamps
+
+---
+
+#### NLP Processing
+
+##### [NEW] [nlp_processor.py](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/ai/nlp_processor.py)
+NLP pipeline using Groq/OpenAI:
+- Transcript chunking
+- Meeting summarization
+- Action item extraction
+- Technical decision detection
+- Context management
+
+##### [NEW] [tasks.py](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/ai/tasks.py)
+Background tasks for AI processing (using Celery or Django-Q)
+
+---
+
+#### Meeting Artifacts UI
+
+##### [NEW] [MeetingSummary.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/components/MeetingSummary.tsx)
+Display AI-generated meeting summary
+
+##### [NEW] [ActionItems.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/components/ActionItems.tsx)
+List of extracted action items with assignment capabilities
+
+##### [NEW] [TechnicalDecisions.tsx](file:///c:/Users/Admin/OneDrive/Desktop/Meet/src/components/TechnicalDecisions.tsx)
+Display tracked technical decisions
+
+---
+
+### Infrastructure & Configuration
+
+#### Docker Setup
+
+##### [NEW] [Dockerfile](file:///c:/Users/Admin/OneDrive/Desktop/Meet/backend/Dockerfile)
+Django backend container
+
+##### [NEW] [Dockerfile](file:///c:/Users/Admin/OneDrive/Desktop/Meet/Dockerfile)
+Next.js frontend container
+
+##### [NEW] [docker-compose.yml](file:///c:/Users/Admin/OneDrive/Desktop/Meet/docker-compose.yml)
+Multi-container setup:
+- Django backend
+- Next.js frontend
+- PostgreSQL
+- Redis
+- Nginx (reverse proxy)
+
+---
+
+#### Environment Configuration
+
+##### [NEW] [.env.example](file:///c:/Users/Admin/OneDrive/Desktop/Meet/.env.example)
+Template for environment variables:
+- Database credentials
+- Redis URL
+- API keys (Deepgram, Groq/OpenAI)
+- TURN server configuration
+- Django secret key
+
+##### [NEW] [.env.local.example](file:///c:/Users/Admin/OneDrive/Desktop/Meet/.env.local.example)
+Frontend environment variables
+
+---
+
+#### Nginx Configuration
+
+##### [NEW] [nginx.conf](file:///c:/Users/Admin/OneDrive/Desktop/Meet/nginx/nginx.conf)
+Reverse proxy configuration for WebSocket and HTTP routing
+
+## Verification Plan
+
+### Automated Tests
+
+#### Backend Tests
+```bash
+cd backend
+python manage.py test
+```
+- Unit tests for models and serializers
+- Integration tests for REST APIs
+- WebSocket consumer tests
+
+#### Frontend Tests
+```bash
+npm run test
+```
+- Component unit tests
+- Integration tests for hooks
+- E2E tests for critical flows
+
+### Manual Verification
+
+#### Phase 1: Video Conferencing
+1. **Create Meeting**: Verify meeting creation via API
+2. **Join Meeting**: Open meeting room in two browser tabs
+3. **Video/Audio**: Confirm bidirectional video and audio streams
+4. **Screen Share**: Test screen sharing functionality
+5. **Controls**: Verify mute, video toggle, and leave functions
+
+#### Phase 2: Collaborative Features
+1. **Code Editor**: Type in editor on one tab, verify sync on another
+2. **Whiteboard**: Draw on whiteboard, confirm real-time updates
+3. **Multi-user**: Test with 3+ participants simultaneously
+
+#### Phase 3: AI Features
+1. **Transcription**: Speak during meeting, verify live transcript appears
+2. **Summary**: End meeting, check AI-generated summary
+3. **Action Items**: Verify action items are extracted correctly
+4. **Search**: Test meeting history search functionality
+
+### Performance Testing
+- Load test with 10+ concurrent participants
+- Verify WebRTC connection stability
+- Monitor Redis and PostgreSQL performance
+- Check AI processing latency
+
+### Deployment Verification
+1. Deploy frontend to Vercel
+2. Deploy backend to cloud VM
+3. Verify CORS and WebSocket connections
+4. Test production TURN server functionality

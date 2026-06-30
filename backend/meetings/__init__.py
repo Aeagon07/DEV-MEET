@@ -1,0 +1,3 @@
+"""
+Meetings app initialization
+"""
