@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { VideoGrid } from '@/components/VideoGrid';
 import { VideoControls, RightPanel } from '@/components/VideoControls';
@@ -21,9 +21,11 @@ export default function MeetingPage() {
     const [isHost] = useState(() => {
         if (typeof window !== 'undefined') {
             const key = `host_${meetingId}`;
-            if (!sessionStorage.getItem(key)) {
+            const stored = sessionStorage.getItem(key);
+            if (stored === 'true') return true;   // already host in this session (e.g. after refresh)
+            if (!stored) {
                 sessionStorage.setItem(key, 'true');
-                return true;
+                return true;                        // first person to open this meeting
             }
         }
         return false;
@@ -46,7 +48,23 @@ export default function MeetingPage() {
     const [codeMode, setCodeMode] = useState<PanelMode>('edit');
     const [whiteboardMode, setWhiteboardMode] = useState<PanelMode>('edit');
 
+    // Resizable panel
+    const [panelWidth, setPanelWidth] = useState(360);
+    const isResizing = useRef(false);
     const cleanupRef = useRef(false);
+
+    const startResize = useCallback((e: React.MouseEvent) => {
+        e.preventDefault();
+        isResizing.current = true;
+        const onMove = (ev: MouseEvent) => {
+            if (!isResizing.current) return;
+            const newW = window.innerWidth - ev.clientX;
+            setPanelWidth(Math.min(Math.max(newW, 280), 900));
+        };
+        const onUp = () => { isResizing.current = false; window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+    }, []);
 
     const { socket, isConnected, participants } = useWebSocket({ meetingId, userId, username });
 
@@ -227,9 +245,18 @@ export default function MeetingPage() {
 
                 {/* Right Panel */}
                 {activePanel && (
+                    <>
+                    {/* Drag Handle */}
                     <div
-                        className="w-80 border-l border-white/5 flex flex-col shrink-0 overflow-hidden"
-                        style={{ background: '#111827' }}
+                        onMouseDown={startResize}
+                        className="w-1.5 shrink-0 cursor-col-resize hover:bg-emerald-500/60 bg-white/5 transition-colors group flex items-center justify-center"
+                        title="Drag to resize panel"
+                    >
+                        <div className="w-0.5 h-8 bg-gray-600 rounded group-hover:bg-emerald-400 transition-colors" />
+                    </div>
+                    <div
+                        className="border-l border-white/5 flex flex-col shrink-0 overflow-hidden"
+                        style={{ background: '#111827', width: `${panelWidth}px` }}
                     >
                         {/* Panel header */}
                         <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/5 shrink-0">
@@ -275,6 +302,7 @@ export default function MeetingPage() {
                             )}
                         </div>
                     </div>
+                    </>
                 )}
             </div>
 
