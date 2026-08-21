@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { useUser } from '@clerk/nextjs';
 import { VideoGrid } from '@/components/VideoGrid';
 import { VideoControls, RightPanel } from '@/components/VideoControls';
 import { ParticipantList } from '@/components/ParticipantList';
@@ -16,6 +17,7 @@ export default function MeetingPage() {
     const params = useParams();
     const router = useRouter();
     const meetingId = params.id as string;
+    const { user } = useUser();
 
     const [userId] = useState(() => `user-${Math.random().toString(36).substr(2, 9)}`);
     const [isHost] = useState(() => {
@@ -37,6 +39,23 @@ export default function MeetingPage() {
         }
         return `User ${Math.floor(Math.random() * 1000)}`;
     });
+
+    // Auto-set username from Clerk profile (Google/social login name)
+    useEffect(() => {
+        if (user) {
+            const clerkName =
+                user.fullName ||
+                user.firstName ||
+                user.emailAddresses?.[0]?.emailAddress?.split('@')[0] ||
+                null;
+            if (clerkName) {
+                setUsername(clerkName);
+                setTempUsername(clerkName);
+                localStorage.setItem('devmeet_username', clerkName);
+            }
+        }
+    }, [user]);
+
     const [isEditingName, setIsEditingName] = useState(false);
     const [tempUsername, setTempUsername] = useState(username);
     const [linkCopied, setLinkCopied] = useState(false);

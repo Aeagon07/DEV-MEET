@@ -8,6 +8,10 @@ const inter = Inter({ subsets: ['latin'] })
 export const metadata: Metadata = {
     title: 'DevMeet',
     description: 'Real-time video meetings with collaborative coding and AI-powered meeting intelligence',
+    icons: {
+        icon: '/favicon.png',
+        apple: '/favicon.png',
+    },
     openGraph: {
         title: 'DevMeet',
         description: 'Real-time video meetings with collaborative coding and AI-powered meeting intelligence',
