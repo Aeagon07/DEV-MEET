@@ -2,6 +2,34 @@
 
 Real-time video meetings with collaborative coding, an AI-powered whiteboard, and live meeting intelligence.
 
+---
+
+## 🧠 Technical Decisions & Architecture Notes
+
+### Why Clerk Development Mode (not Production)?
+
+This project intentionally uses Clerk's **Development/Test instance** (`pk_test_` keys) rather than a Production instance. Here's the reasoning:
+
+**What Clerk Development mode means:**
+- Uses test API keys that work across **all origins and domains** without domain registration
+- Ideal for portfolio/demo apps where the deployment URL may change (e.g., Vercel preview URLs)
+- All authentication features (sign-in, sign-up, sessions, JWT) work identically to Production
+- No rate-limit concerns for demo traffic
+
+**Why NOT Production mode for this project:**
+- Production Clerk requires registering a **fixed custom domain** (e.g., `devmeet.com`) which involves domain purchase and DNS configuration — unnecessary overhead for a portfolio project
+- Production mode requires setting up a **custom email sender domain** (SMTP/SES) for auth emails
+- The authentication logic, security model, and code are **100% identical** — switching to Production is a one-line key swap when needed
+
+**What this demonstrates:**
+- Understanding of Auth-as-a-Service (AaaS) trade-offs
+- Ability to make pragmatic infrastructure decisions based on project requirements
+- Knowledge of how JWT-based auth, session management, and middleware protection work regardless of environment tier
+
+> **Interview note:** "I used Clerk's development instance because the core auth implementation — middleware route protection, JWT validation, session hooks — is identical between dev and production. The only difference is domain registration, which would add unnecessary DNS/email infrastructure overhead for a portfolio demo. In a real production launch, switching would be a single environment variable change."
+
+---
+
 ## ✅ Features
 
 ### 🎥 Video Conferencing
