@@ -31,7 +31,12 @@ export function useWebRTC({ socket, userId, meetingId }: UseWebRTCProps) {
         iceServers: [
             { urls: 'stun:stun.l.google.com:19302' },
             { urls: 'stun:stun1.l.google.com:19302' },
-            { urls: 'stun:stun2.l.google.com:19302' },
+            // Add TURN if credentials are provided
+            ...(process.env.NEXT_PUBLIC_TURN_URL ? [{
+                urls: process.env.NEXT_PUBLIC_TURN_URL,
+                username: process.env.NEXT_PUBLIC_TURN_USERNAME || '',
+                credential: process.env.NEXT_PUBLIC_TURN_CREDENTIAL || '',
+            }] : []),
         ],
     };
 
